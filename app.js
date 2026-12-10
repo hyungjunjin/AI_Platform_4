@@ -14,6 +14,8 @@
     lastTime: 0,
     animation: 0,
     voice: false,
+    speaking: false,
+    utterances: [],
   };
 
   const create = (tag, text, className) => {
@@ -36,8 +38,15 @@
     return String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
   }
 
+  function spokenLines(step) {
+    return [...(step.dialogue || []).map(([, , message]) => message), ...(step.voice ? [step.voice] : [])];
+  }
+
+  // 단계 길이는 지정값과 대사 읽는 시간 중 긴 쪽: 대사가 길어져도 단계가 먼저 넘어가지 않음
+  // ponytail: 글자당 130ms 추정, 실제 음성 길이는 tick에서 onend로 한 번 더 기다림
   function duration(step) {
-    return step.duration || defaultDuration;
+    const chars = spokenLines(step).join(" ").length;
+    return Math.max(step.duration || defaultDuration, chars ? chars * 130 + 700 : 0);
   }
 
   function renderControls() {
@@ -206,12 +215,26 @@
   function speakStep() {
     if (!state.voice || !loadVoice) return;
     loadVoice.cancel();
-    for (const [, , message] of current().dialogue || []) {
+    const batch = spokenLines(current()).map(message => {
       const line = new SpeechSynthesisUtterance(message);
       line.lang = "ko-KR";
       line.rate = .94;
-      loadVoice.speak(line);
+      return line;
+    });
+    // 배열을 state에 보관해야 Chrome이 재생 중 발화를 GC하지 않고 onend가 확실히 옴
+    state.utterances = batch;
+    state.speaking = batch.length > 0;
+    if (batch.length) {
+      batch.at(-1).onend = batch.at(-1).onerror = () => {
+        if (state.utterances === batch) state.speaking = false;
+      };
     }
+    batch.forEach(line => loadVoice.speak(line));
+  }
+
+  function stopVoice() {
+    loadVoice?.cancel();
+    state.speaking = false;
   }
 
   function stopAnimation() {
@@ -251,13 +274,16 @@
     if (state.lastTime) state.elapsed += Math.min(120, time - state.lastTime);
     state.lastTime = time;
     updateMotion();
-    if (state.elapsed >= duration(current())) advance();
+    const step = duration(current());
+    // 음성이 끝나기 전에는 자동으로 넘기지 않음 (onend가 안 오는 브라우저 대비 8초 상한)
+    const waitVoice = state.voice && state.speaking && state.elapsed < step + 8000;
+    if (state.elapsed >= step && !waitVoice) advance();
     requestFrame();
   }
 
   function start(key, scroll = false) {
     stopAnimation();
-    loadVoice?.cancel();
+    stopVoice();
     loadVoice?.resume();
     Object.assign(state, { key, index: 0, elapsed: 0, mode: "playing" });
     render();
@@ -268,7 +294,7 @@
 
   function reset() {
     stopAnimation();
-    loadVoice?.cancel();
+    stopVoice();
     Object.assign(state, { index: -1, elapsed: 0, mode: "ready" });
     render();
   }
@@ -297,7 +323,7 @@
   el.voice.addEventListener("click", () => {
     state.voice = !state.voice;
     if (state.voice && state.mode === "playing") speakStep();
-    if (!state.voice) loadVoice?.cancel();
+    if (!state.voice) stopVoice();
     renderControls();
   });
   renderScenarioButtons();
