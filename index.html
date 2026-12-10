@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>안심 스마트시티 · 4조 발표 데모</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="scenarios.js" defer></script>
+  <script src="map.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame header-row">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div><strong>안심 스마트시티</strong><span>AI Companion Robot &amp; Platform</span></div>
+      </div>
+      <div class="header-meta"><span class="team-label">소프트웨어공학 4조</span><span class="demo-tag"><i></i> 시뮬레이션</span></div>
+    </div>
+  </header>
+
+  <main class="frame">
+    <section class="hero" aria-labelledby="main-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> AI 돌봄 · 단지 서비스</p>
+        <h1 id="main-title">안심 스마트시티</h1>
+        <p class="hero-description">두두와 나누는 대화부터 단지 서비스까지.<br class="desktop-break"> 입주민의 요청에 서버와 로봇이 응답하는 과정을 시연합니다.</p>
+        <button id="hero-play" class="button button-dark"><span aria-hidden="true">▶</span> 선택한 시나리오 시연</button>
+      </div>
+      <div class="hero-media">
+        <img id="hero-image" src="assets/delivery.jpg" alt="단지 상가에서 물품을 싣는 배달 로봇">
+        <div class="hero-caption"><span>발표 영상</span><strong id="hero-caption">단지 상가에서 로봇에 상품 적재</strong></div>
+      </div>
+    </section>
+
+    <section class="scenario-picker" aria-label="시나리오 시작">
+      <div class="scenario-buttons" id="scenario-buttons"></div>
+    </section>
+
+    <section id="studio" class="studio" aria-labelledby="scenario-title">
+      <div class="studio-header">
+        <div class="studio-heading">
+          <span class="scenario-icon" id="studio-icon" aria-hidden="true"></span>
+          <div><h2 id="scenario-title">단지 배달</h2><p id="scenario-description"></p></div>
+        </div>
+        <div class="controls" aria-label="재생 제어">
+          <span id="play-state" class="play-state" role="status">시연 대기</span>
+          <button id="toggle" class="control-button" type="button">재생</button>
+          <button id="next" class="control-button" type="button">다음 단계</button>
+          <button id="voice" class="control-button" type="button" aria-pressed="false">음성 끔</button>
+          <button id="reset" class="control-button" type="button">초기화</button>
+        </div>
+      </div>
+      <ol id="steps" class="steps" aria-label="시연 진행 단계"></ol>
+      <div class="dashboard-grid">
+        <section class="panel resident-panel" aria-labelledby="resident-title">
+          <div class="panel-heading"><div><span class="panel-kicker">입주민 화면</span><h3 id="resident-title">월패드</h3></div><span id="resident-badge" class="light-tag"></span></div>
+          <div id="resident-feature" class="resident-feature"></div>
+          <div id="dialogue" class="dialogue" aria-live="polite"></div>
+          <div id="resident-actions" class="resident-actions"></div>
+        </section>
+
+        <section class="panel map-panel" aria-labelledby="map-title">
+          <div class="panel-heading"><div><span class="panel-kicker">단지 관제</span><h3 id="map-title">단지 현황</h3></div><span id="map-badge" class="light-tag">시뮬레이션</span></div>
+          <div class="campus" role="img" aria-label="상가와 공동현관, 승강기와 세대 위치를 표시한 가상 단지 지도">
+            <canvas id="map-canvas" width="720" height="460" aria-hidden="true"></canvas>
+            <div id="robot-marker" class="robot-marker" aria-hidden="true" hidden><span>Ⓡ</span></div>
+            <div id="map-marker" class="map-marker" aria-hidden="true" hidden></div>
+          </div>
+          <div class="map-summary">
+            <div><span id="metric-name">배송 로봇</span><strong id="metric-value">상가 대기</strong></div>
+            <div><span>현재 위치</span><strong id="location-value">단지 상가</strong></div>
+          </div>
+        </section>
+
+        <section class="panel server-panel" aria-labelledby="server-title">
+          <div class="panel-heading"><div><span class="panel-kicker">서비스 연결</span><h3 id="server-title">서버 요청·응답</h3></div><span id="request-id" class="request-id"></span></div>
+          <div id="nodes" class="service-chain" aria-label="서비스 경로"></div>
+          <div class="event-heading"><h4>관제 이벤트</h4><span id="event-count"></span></div>
+          <ol id="events" class="events" aria-live="polite"></ol>
+        </section>
+      </div>
+    </section>
+    <footer class="site-footer">발표용 시뮬레이션 · 사전 작성된 시나리오와 가상 데이터</footer>
+  </main>
+</body>
+</html>
