@@ -30,8 +30,14 @@ window.DEMO_SCENARIOS = {
       {
         phase: 3, duration: 3500, flow: [3, 0], event: ["저장된 복약 일정 알림", "기기에 저장된 허용 캘린더의 일정으로 알림"],
         dialogue: [["assistant", "두두", "이제 약 드실 시간이에요. 드시고 나면 알려주세요."]],
-        card: ["medication", "복약 시간이에요"], action: "복용했어요",
-        metric: ["두두", "복약 알림", "103동 502호"], pin: "home",
+        card: ["medication", "복용 확인 대기"],
+        metric: ["두두", "복용 확인 대기", "103동 502호"], pin: "home",
+      },
+      {
+        phase: 3, duration: 15000, flow: [0, 0], event: ["복약 재알림", "30분 경과 · 시연 — 복용 확인 응답이 없어 두두가 다시 질문"],
+        dialogue: [["assistant", "두두", "아까 안내해 드린 약, 복용하셨어요?"]],
+        card: ["medication", "30분 경과 · 시연"], action: "복용했어요",
+        metric: ["두두", "복약 재알림", "103동 502호"], pin: "home",
       },
       {
         phase: 4, flow: [0, 1], event: ["복약 기록 저장", "입주민의 복용 확인 응답을 복약 이력에 기록"],
